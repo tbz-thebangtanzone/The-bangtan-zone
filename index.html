@@ -191,9 +191,14 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
     email:document.getElementById("email").value,
     password:document.getElementById("password").value
   });
-  if(error) document.getElementById("loginMessage").textContent="Login failed. Check your details.";
-  else loadDashboard();
-});
+  if(error) {
+  document.getElementById("loginMessage").textContent =
+    "Login failed: " + error.message;
+} else {
+  document.getElementById("loginMessage").textContent =
+    "Login successful! Checking team access...";
+  await loadDashboard();
+  });
 
 document.getElementById("logout").addEventListener("click",async()=>{
   await db.auth.signOut();
