@@ -141,11 +141,18 @@ document.getElementById("interviewForm").addEventListener("submit", async e => {
 });
 
 async function loadDashboard(){
-  const {data: member} = await db.from("team_members")
-    .select("user_id").maybeSingle();
-
   const {data: userData} = await db.auth.getUser();
-  if(!userData.user || !member){
+
+if (!userData.user) {
+  document.getElementById("loginMessage").textContent = "Please log in.";
+  return;
+}
+
+const {data: member} = await db.from("team_members")
+  .select("user_id")
+  .eq("user_id", userData.user.id)
+  .maybeSingle();
+  if(!member){
     document.getElementById("loginMessage").textContent = "Team access not verified.";
     await db.auth.signOut();
     return;
