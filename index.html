@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TBZ | The Bangtan Zone</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#130c20;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:35px 15px;background:#281344}
+h1{color:#d9b8ff;font-size:38px;margin:10px}
+h2{color:#d9b8ff}
+p{line-height:1.6}
+main{max-width:650px;margin:auto;padding:20px}
+section{background:#211432;padding:22px;border-radius:16px;margin:20px 0}
+input,textarea,select{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #76549c;border-radius:9px;background:#130c20;color:white}
+button{background:#9b59d0;color:white;border:0;padding:13px 20px;border-radius:9px;font-weight:bold;cursor:pointer}
+button:hover{background:#b77ce8}
+.small{color:#cbb5df;font-size:14px}
+.hidden{display:none}
+footer{text-align:center;padding:25px;color:#bba5d1}
+</style>
+</head>
+<body>
+
+<header>
+<h1>TBZ</h1>
+<p>THE BANGTAN ZONE</p>
+<h2>WHERE ALL STORIES MATTER</h2>
+<p>💜 A place for every ARMY story.</p>
+</header>
+
+<main>
+<section>
+<h2>Welcome to TBZ 💜</h2>
+<p>A space created for ARMYs around the world. Your experiences, memories and stories matter here.</p>
+</section>
+
+<section>
+<h2>Share Your Story</h2>
+<p class="small">Tell us your story. You can use a nickname.</p>
+<form id="storyForm">
+<label>Nickname (optional)</label>
+<input id="nickname" placeholder="Your nickname">
+<label>Your story</label>
+<textarea id="story" rows="6" required placeholder="Tell us your story..."></textarea>
+<label>Contact (optional)</label>
+<input id="contact" placeholder="Email or social media username">
+<button type="submit">Submit My Story 💜</button>
+</form>
+<p id="storyMessage"></p>
+</section>
+
+<section>
+<h2>Be Interviewed by TBZ 🎤</h2>
+<p class="small">Want to share your ARMY experience with us? Apply here!</p>
+<form id="interviewForm">
+<label>Name or nickname</label>
+<input id="appName" required>
+<label>Country</label>
+<input id="country" required>
+<label>How long have you been an ARMY?</label>
+<input id="duration" required>
+<label>What would you like to talk about?</label>
+<textarea id="topics" rows="3" required></textarea>
+<label>Preferred interview format</label>
+<select id="format">
+<option>Video interview</option>
+<option>Audio interview</option>
+<option>Text interview</option>
+<option>Any format</option>
+</select>
+<label>Telegram username</label>
+<input id="telegram" placeholder="Optional">
+<label>TikTok username</label>
+<input id="tiktok" placeholder="Optional">
+<label>Instagram username</label>
+<input id="instagram" placeholder="Optional">
+<button type="submit">Apply for an Interview 💜</button>
+</form>
+<p id="appMessage"></p>
+</section>
+
+<section>
+<h2>TBZ Team Login</h2>
+<p class="small">Team members only.</p>
+<form id="loginForm">
+<input id="email" type="email" placeholder="TBZ email" required>
+<input id="password" type="password" placeholder="Password" required>
+<button type="submit">Log In</button>
+</form>
+<p id="loginMessage"></p>
+<button id="logout" class="hidden">Log Out</button>
+<div id="dashboard" class="hidden">
+<h2>Team Dashboard</h2>
+<h3>Stories</h3>
+<div id="storiesList"></div>
+<h3>Interview Applications</h3>
+<div id="applicationsList"></div>
+</div>
+</section>
+</main>
+
+<footer>TBZ — THE BANGTAN ZONE 💜<br>Where All Stories Matter.</footer>
+
+<script>
+const db = window.supabase.createClient(
+  "https://pkzcblpgkniorelxpver.supabase.co",
+  "sb_publishable_mjgYRo4K2F2E_i5JEe-WoQ_HYvB7tvg"
+);
+
+document.getElementById("storyForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const message = document.getElementById("storyMessage");
+  const {error} = await db.from("stories").insert([{
+    nickname: document.getElementById("nickname").value,
+    story: document.getElementById("story").value,
+    contact: document.getElementById("contact").value
+  }]);
+  message.textContent = error ? "Something went wrong. Please try again." : "Your story has been submitted! Thank you 💜";
+  if(!error) e.target.reset();
+});
+
+document.getElementById("interviewForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const message = document.getElementById("appMessage");
+  const {error} = await db.from("applications").insert([{
+    name: document.getElementById("appName").value,
+    country: document.getElementById("country").value,
+    army_duration: document.getElementById("duration").value,
+    topics: document.getElementById("topics").value,
+    preferred_format: document.getElementById("format").value,
+    telegram: document.getElementById("telegram").value,
+    tiktok: document.getElementById("tiktok").value,
+    instagram: document.getElementById("instagram").value
+  }]);
+  message.textContent = error ? "Something went wrong. Please try again." : "Application submitted! Thank you 💜";
+  if(!error) e.target.reset();
+});
+
+async function loadDashboard(){
+  const {data: member} = await db.from("team_members")
+    .select("user_id").maybeSingle();
+
+  const {data: userData} = await db.auth.getUser();
+  if(!userData.user || !member){
+    document.getElementById("loginMessage").textContent = "Team access not verified.";
+    await db.auth.signOut();
+    return;
+  }
+
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("logout").classList.remove("hidden");
+  document.getElementById("loginForm").classList.add("hidden");
+  document.getElementById("loginMessage").textContent = "Welcome, TBZ team! 💜";
+
+  const {data: stories} = await db.from("stories").select("*").order("created_at",{ascending:false});
+  const {data: apps} = await db.from("applications").select("*").order("created_at",{ascending:false});
+
+  document.getElementById("storiesList").innerHTML = (stories||[]).map(s =>
+    `<article><p><b>${safe(s.nickname||"Anonymous")}</b></p><p>${safe(s.story)}</p><p>Status: ${safe(s.status||"new")}</p><button onclick="changeStatus('stories','${s.id}','reviewed')">Mark reviewed</button></article><hr>`
+  ).join("") || "No stories yet.";
+
+  document.getElementById("applicationsList").innerHTML = (apps||[]).map(a =>
+    `<article><p><b>${safe(a.name)}</b> — ${safe(a.country)}</p><p>${safe(a.topics)}</p><p>Telegram: ${safe(a.telegram)}</p><p>TikTok: ${safe(a.tiktok)}</p><p>Instagram: ${safe(a.instagram)}</p><p>Status: ${safe(a.status||"new")}</p><button onclick="changeStatus('applications','${a.id}','reviewed')">Mark reviewed</button></article><hr>`
+  ).join("") || "No applications yet.";
+}
+
+function safe(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function changeStatus(table,id,status){
+  const {error} = await db.from(table).update({status}).eq("id",id);
+  if(error) alert("Could not update status.");
+  else loadDashboard();
+}
+
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const {error}=await db.auth.signInWithPassword({
+    email:document.getElementById("email").value,
+    password:document.getElementById("password").value
+  });
+  if(error) document.getElementById("loginMessage").textContent="Login failed. Check your details.";
+  else loadDashboard();
+});
+
+document.getElementById("logout").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  location.reload();
+});
+</script>
+</body>
+</html>
