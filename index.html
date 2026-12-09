@@ -293,8 +293,12 @@ async function loadSubmissions(){
         <p>Instagram: ${safe(a.instagram)}</p>
         <p>Status: ${safe(a.status||"new")}</p>
         <button onclick="changeStatus('applications','${safe(a.id)}','reviewed')">
-          Mark reviewed
-        </button>
+  Mark reviewed
+</button>
+
+<button onclick="deleteApplication('${safe(a.id)}')">
+  Delete Application
+</button>
       </article><hr>
     `).join("")||"No applications yet.";
   }
@@ -308,6 +312,24 @@ async function changeStatus(table,id,status){
     alert("Could not update status: "+error.message);
   }else{
     await loadSubmissions();
+  }
+  async function deleteApplication(id){
+  if(!confirm("Are you sure you want to permanently delete this application?")){
+    return;
+  }
+
+  const {error}=await db
+    .from("applications")
+    .delete()
+    .eq("id",id);
+
+  if(error){
+    alert("Delete failed: "+error.message);
+    return;
+  }
+
+  alert("Application deleted successfully!");
+  await loadSubmissions();
   }
 }
 
