@@ -136,21 +136,32 @@ article{overflow-wrap:anywhere}
     <button onclick="openTBZFolder('applications')">
       📝 Applications
     </button>
+
+    <button onclick="openTBZFolder('reviewed')">
+      ✅ Reviewed
+    </button>
   </div>
 
   <div id="storiesFolder" class="hidden">
-    <button onclick="backToTBZHome()">← Back</button>
+    <button onclick="backToTBZHome()">← Dashboard</button>
     <h3>📖 STORY SUBMISSIONS</h3>
     <div id="storiesList"></div>
   </div>
 
   <div id="applicationsFolder" class="hidden">
-    <button onclick="backToTBZHome()">← Back</button>
+    <button onclick="backToTBZHome()">← Dashboard</button>
     <h3>📝 INTERVIEW APPLICATIONS</h3>
     <div id="applicationsList"></div>
   </div>
 
+  <div id="reviewedFolder" class="hidden">
+    <button onclick="backToTBZHome()">← Dashboard</button>
+    <h3>✅ REVIEWED SUBMISSIONS</h3>
+    <div id="reviewedList"></div>
+  </div>
+
 </div>
+
 </section>
 
 </main>
@@ -228,6 +239,7 @@ function openTBZFolder(folder){
   get("dashboardHome").classList.add("hidden");
   get("storiesFolder").classList.add("hidden");
   get("applicationsFolder").classList.add("hidden");
+  get("reviewedFolder").classList.add("hidden");
 
   if(folder === "stories"){
     get("storiesFolder").classList.remove("hidden");
@@ -236,13 +248,18 @@ function openTBZFolder(folder){
   if(folder === "applications"){
     get("applicationsFolder").classList.remove("hidden");
   }
+
+  if(folder === "reviewed"){
+    get("reviewedFolder").classList.remove("hidden");
+  }
 }
 
 function backToTBZHome(){
   get("storiesFolder").classList.add("hidden");
   get("applicationsFolder").classList.add("hidden");
+  get("reviewedFolder").classList.add("hidden");
   get("dashboardHome").classList.remove("hidden");
-  }
+}
   async function loadDashboard(){
   get("loginMessage").textContent="Checking team access...";
 
@@ -345,6 +362,31 @@ async function loadSubmissions(){
       </article><hr>
     `).join("")||"No applications yet.";
   }
+  const reviewedStories = (stories || [])
+  .filter(s => s.status === "reviewed")
+  .map(s => `
+    <article>
+      <h3>📖 ${safe(s.nickname || "Anonymous")}</h3>
+      <p>${safe(s.story)}</p>
+      <p>Status: Reviewed</p>
+    </article><hr>
+  `);
+
+const reviewedApps = (apps || [])
+  .filter(a => a.status === "reviewed")
+  .map(a => `
+    <article>
+      <h3>📝 ${safe(a.name)}</h3>
+      <p>Country: ${safe(a.country)}</p>
+      <p>Topics: ${safe(a.topics)}</p>
+      <p>Status: Reviewed</p>
+    </article><hr>
+  `);
+
+get("reviewedList").innerHTML =
+  [...reviewedStories, ...reviewedApps].join("")
+  || "No reviewed submissions yet.";
+}
   async function deleteStory(id){
   if(!confirm("Are you sure you want to permanently delete this story?")){
     return;
@@ -374,6 +416,7 @@ async function changeStatus(table,id,status){
   }else{
     await loadSubmissions();
   }
+}
   async function deleteApplication(id){
   if(!confirm("Are you sure you want to permanently delete this application?")){
     return;
