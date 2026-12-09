@@ -273,8 +273,12 @@ async function loadSubmissions(){
         <p>Publication permission: ${s.publication_consent ? "Yes" : "Not given"}</p>
         <p>Status: ${safe(s.status||"new")}</p>
         <button onclick="changeStatus('stories','${safe(s.id)}','reviewed')">
-          Mark reviewed
-        </button>
+  Mark reviewed
+</button>
+
+<button onclick="deleteStory('${safe(s.id)}')">
+  Delete Story
+</button>
       </article><hr>
     `).join("")||"No stories yet.";
   }
@@ -301,6 +305,24 @@ async function loadSubmissions(){
 </button>
       </article><hr>
     `).join("")||"No applications yet.";
+  }
+  async function deleteStory(id){
+  if(!confirm("Are you sure you want to permanently delete this story?")){
+    return;
+  }
+
+  const {error}=await db
+    .from("stories")
+    .delete()
+    .eq("id",id);
+
+  if(error){
+    alert("Delete failed: "+error.message);
+    return;
+  }
+
+  alert("Story deleted successfully!");
+  await loadSubmissions();
   }
 }
 
