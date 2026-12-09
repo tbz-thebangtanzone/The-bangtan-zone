@@ -122,14 +122,34 @@ article{overflow-wrap:anywhere}
 <p id="loginMessage"></p>
 <button id="logout" class="hidden">Log Out</button>
 
+
 <div id="dashboard" class="hidden">
-<h2>Team Dashboard 💜</h2>
 
-<h3>Stories</h3>
-<div id="storiesList"></div>
+  <h2>TBZ TEAM DASHBOARD 💜</h2>
+  <p>Welcome to your team control center.</p>
 
-<h3>Interview Applications</h3>
-<div id="applicationsList"></div>
+  <div id="dashboardHome">
+    <button onclick="openTBZFolder('stories')">
+      📖 Stories
+    </button>
+
+    <button onclick="openTBZFolder('applications')">
+      📝 Applications
+    </button>
+  </div>
+
+  <div id="storiesFolder" class="hidden">
+    <button onclick="backToTBZHome()">← Back</button>
+    <h3>📖 STORY SUBMISSIONS</h3>
+    <div id="storiesList"></div>
+  </div>
+
+  <div id="applicationsFolder" class="hidden">
+    <button onclick="backToTBZHome()">← Back</button>
+    <h3>📝 INTERVIEW APPLICATIONS</h3>
+    <div id="applicationsList"></div>
+  </div>
+
 </div>
 </section>
 
@@ -204,7 +224,26 @@ get("interviewForm").addEventListener("submit",async e=>{
 });
 
 // TEAM DASHBOARD AND ACCESS VERIFICATION
-async function loadDashboard(){
+function openTBZFolder(folder){
+  get("dashboardHome").classList.add("hidden");
+  get("storiesFolder").classList.add("hidden");
+  get("applicationsFolder").classList.add("hidden");
+
+  if(folder === "stories"){
+    get("storiesFolder").classList.remove("hidden");
+  }
+
+  if(folder === "applications"){
+    get("applicationsFolder").classList.remove("hidden");
+  }
+}
+
+function backToTBZHome(){
+  get("storiesFolder").classList.add("hidden");
+  get("applicationsFolder").classList.add("hidden");
+  get("dashboardHome").classList.remove("hidden");
+  }
+  async function loadDashboard(){
   get("loginMessage").textContent="Checking team access...";
 
   try{
