@@ -438,7 +438,8 @@ async function changeStatus(table,id,status){
 }
 
 // LOGIN
-get("loginForm").addEventListener("submit",async e=>{
+console.log("TBZ login script loaded");
+  get("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
 
   get("loginMessage").textContent="Logging in...";
